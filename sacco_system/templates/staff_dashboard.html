@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Staff Dashboard | SACCO System</title>
+
+<style>
+
+/* GLOBAL */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial;
+    background: #f4f6f9;
+    display: flex;
+    color: #333;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #2f3542;
+    color: white;
+    padding: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px;
+    margin-top: 8px;
+    color: white;
+    text-decoration: none;
+    background: #57606f;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sidebar a:hover {
+    background: #747d8c;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+/* HEADER */
+.header {
+    background: white;
+    padding: 15px;
+    border-left: 5px solid #2f3542;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #2f3542;
+}
+
+/* SECTIONS */
+.section { display: none; }
+.active { display: block; }
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+h4 {
+    margin-top: 25px;
+    color: #2f3542;
+}
+
+th {
+    background: #2f3542;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #f1f2f6;
+}
+
+/* BUTTONS */
+button {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+}
+
+.approve { background: green; }
+.reject { background: red; }
+
+/* STATUS */
+.status-approved { color: green; font-weight: bold; }
+.status-pending { color: orange; font-weight: bold; }
+.status-rejected { color: red; font-weight: bold; }
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+{% if sacco.logo %}
+<img src="{{ url_for('static', filename='uploads/' + sacco.logo) }}"
+     style="width:90px;height:90px;border-radius:50%;display:block;margin:auto;">
+{% endif %}
+
+<h2 style="text-align:center;">{{ sacco.name }}</h2>
+<p style="text-align:center;">{{ name }}</p>
+
+<a onclick="showSection('dashboard')">Dashboard</a>
+<a onclick="showSection('members')">Members</a>
+<a onclick="showSection('loans')">Loans</a>
+<a onclick="showSection('withdrawals')">Withdrawals</a>
+
+<a href="/logout">Logout</a>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2>Staff Panel</h2>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+<div class="cards">
+
+    <div class="card">
+        <h3>Pending Loans</h3>
+        <h1>{{ loans_data | selectattr('status','equalto','pending') | list | length }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Total Savings</h3>
+        <h1>UGX {{ total_savings or 0 }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Members</h3>
+        <h1>{{ members_data | length }}</h1>
+    </div>
+
+</div>
+</div>
+
+<!-- MEMBERS -->
+<!-- MEMBERS -->
+<!-- MEMBERS -->
+<div id="members" class="section">
+
+<h3>Members Overview</h3>
+
+<!-- ========== 1. BASIC MEMBER INFO ========== -->
+<h4> Member Details</h4>
+<table>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Deposit</th>
+<th>Withdraw</th>
+</tr>
+
+{% for m in members_data %}
+<tr>
+<td>{{ m.full_name }}</td>
+<td>{{ m.email }}</td>
+
+<td>
+<form method="POST" action="/staff_deposit">
+<input type="hidden" name="user_id" value="{{ m.user_id }}">
+<input type="number" name="amount" required>
+<button class="approve">Deposit</button>
+</form>
+</td>
+
+<td>
+<form method="POST" action="/staff_withdraw">
+<input type="hidden" name="user_id" value="{{ m.user_id }}">
+<input type="number" name="amount" required>
+<button class="reject">Withdraw</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</table>
+
+<!-- ========== 2. SAVINGS SUMMARY ========== -->
+<h4 style="margin-top:30px;"> Savings Overview</h4>
+
+<table>
+<tr>
+<th>Member</th>
+<th>Total Savings</th>
+</tr>
+
+{% for m in members_data %}
+<tr>
+<td>{{ m.full_name }}</td>
+<td>UGX {{ "{:,.0f}".format(m.savings if m.savings else 0) }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<!-- ========== 3. LOAN STATUS SUMMARY ========== -->
+<h4 style="margin-top:30px;"> Loan Status Overview</h4>
+
+<table>
+<tr>
+<th>Member</th>
+<th>Pending</th>
+<th>Active</th>
+<th>Paid</th>
+</tr>
+
+{% for m in members_data %}
+<tr>
+<td>{{ m.full_name }}</td>
+<td>{{ m.pending_loans }}</td>
+<td>{{ m.active_loans }}</td>
+<td>{{ m.paid_loans }}</td>
+</tr>
+{% endfor %}
+</table>
+
+</div>
+
+<!-- LOANS -->
+<div id="loans" class="section">
+<h3>Loan Approvals</h3>
+
+<table>
+<tr>
+<th>Member</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for l in loans_data %}
+<tr>
+<td>{{ l.full_name }}</td>
+<td>UGX {{ "{:,.0f}".format(l.amount) }}</td>
+
+<td>
+
+{% if l.status == 'pending' %}
+<span class="status-pending">Pending Approval</span>
+
+{% elif l.status == 'approved' and l.balance > 0 %}
+<span class="status-approved">Active Loan</span>
+
+{% elif l.status == 'paid' %}
+<span class="status-approved">Paid</span>
+
+{% elif l.status == 'overdue' %}
+<span class="status-rejected">Overdue</span>
+
+{% else %}
+{{ l.status }}
+{% endif %}
+
+</td>
+
+<td>
+{% if l.status == 'pending' %}
+<form method="POST" action="/staff_approve_loan" style="display:inline;">
+<input type="hidden" name="loan_id" value="{{ l.loan_id }}">
+<button class="approve">Approve</button>
+</form>
+
+<form method="POST" action="/staff_reject_loan" style="display:inline;">
+<input type="hidden" name="loan_id" value="{{ l.loan_id }}">
+<button class="reject">Reject</button>
+</form>
+{% else %}
+✔ Done
+{% endif %}
+</td>
+
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<!-- WITHDRAWALS (NEW CLEAN TABLE) -->
+<div id="withdrawals" class="section">
+<h3>Withdrawal Requests</h3>
+
+<table>
+<tr>
+<th>Member</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for w in withdrawals %}
+<tr>
+<td>{{ w.full_name }}</td>
+<td>UGX {{ "{:,.0f}".format(w.amount) }}</td>
+
+<td class="status-{{ w.status }}">{{ w.status }}</td>
+
+<td>
+{% if w.status == 'pending' %}
+<a href="/approve_withdrawal/{{ w.request_id }}">
+<button class="approve">Approve</button>
+</a>
+
+<a href="/reject_withdrawal/{{ w.request_id }}">
+<button class="reject">Reject</button>
+</a>
+{% else %}
+✔ Done
+{% endif %}
+</td>
+
+</tr>
+{% endfor %}
+</table>
+
+</div>
+
+</div>
+
+<script>
+function showSection(id) {
+    let sections = document.querySelectorAll(".section");
+    sections.forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+</script>
+
+</body>
+</html>

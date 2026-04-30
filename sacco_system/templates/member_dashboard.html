@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Member Dashboard | SACCO System</title>
+
+<style>
+
+/* GLOBAL */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial;
+    background: #f4f6f9;
+    display: flex;
+    color: #333;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #2f3542;
+    color: white;
+    padding: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px;
+    margin-top: 8px;
+    color: white;
+    text-decoration: none;
+    background: #57606f;
+    border-radius: 6px;
+}
+
+.sidebar a:hover {
+    background: #747d8c;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+/* HEADER */
+.header {
+    background: white;
+    padding: 15px;
+    border-left: 5px solid #2f3542;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #2f3542;
+}
+
+/* SECTIONS */
+.section { display: none; }
+.active { display: block; }
+
+/* FORMS */
+form {
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+/* BUTTON */
+button {
+    background: #2f3542;
+    color: white;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    border-radius: 6px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background: white;
+}
+
+th {
+    background: #2f3542;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* STATUS */
+.status-approved { color: green; font-weight: bold; }
+.status-pending { color: orange; font-weight: bold; }
+.status-rejected { color: red; font-weight: bold; }
+.status-paid { color: blue; font-weight: bold; }
+.status-overdue { color: red; font-weight: bold; }
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    {% if sacco.logo %}
+    <img src="{{ url_for('static', filename='uploads/' + sacco.logo) }}"
+         style="width:90px;height:90px;border-radius:50%;display:block;margin:auto;">
+    {% endif %}
+
+    <h2 style="text-align:center;">{{ sacco.name }}</h2>
+    <p style="text-align:center;">{{ name }}</p>
+
+    <a onclick="showSection('dashboard')">Dashboard</a>
+    <a onclick="showSection('savings')">Savings</a>
+    <a onclick="showSection('loans')">Loans</a>
+    <a onclick="showSection('repay')">Repay Loan</a>
+    
+
+    <a href="/notifications">Notifications</a>
+    <a href="/transaction_history">Transaction History</a>
+    <a href="/member_settings">Settings</a>
+    <a href="/logout">Logout</a>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2>Member Dashboard</h2>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboard" class="section active">
+
+{% if msg %}
+<div style="background:#dff9fb;padding:10px;border-radius:6px;margin-bottom:10px;">
+    {{ msg }}
+</div>
+{% endif %}
+
+<div class="cards">
+    <div class="card">
+        <h3>Savings</h3>
+        <h1>UGX {{ "{:,.0f}".format(savings) }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Loans</h3>
+        <h1>{{ loans }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Outstanding</h3>
+        <h1>UGX {{ "{:,.0f}".format(outstanding or 0) }}</h1>
+    </div>
+</div>
+
+</div>
+
+<!-- ================= SAVINGS ================= -->
+<div id="savings" class="section">
+
+<h3>Deposit Savings</h3>
+<form method="POST" action="/deposit">
+    <input type="number" name="amount" placeholder="Enter amount" required>
+    <button>Deposit</button>
+</form>
+
+<h3>Withdraw Savings</h3>
+<form method="POST" action="/withdraw">
+    <input type="number" name="amount" placeholder="Enter amount" required>
+    <button>Withdraw</button>
+</form>
+
+</div>
+
+<!-- ================= LOANS ================= -->
+<div id="loans" class="section">
+
+<h3>Apply for Loan</h3>
+<form method="POST" action="/apply_loan">
+    <input type="number" name="amount" placeholder="Loan Amount" required>
+
+    <select name="months" required>
+        <option value="1">1 Month</option>
+        <option value="2">2 Months</option>
+        <option value="3">3 Months</option>
+    </select>
+
+    <button>Apply Loan</button>
+</form>
+
+<h3>My Loans (Detailed View)</h3>
+
+<table>
+<tr>
+    <th>Amount</th>
+    <th>Total</th>
+    <th>Balance</th>
+    <th>Status</th>
+    <th>Due Date</th>
+</tr>
+
+{% for l in loans_history %}
+<tr>
+    <td>UGX {{ "{:,.0f}".format(l.amount) }}</td>
+    <td>UGX {{ "{:,.0f}".format(l.total_amount) }}</td>
+    <td>UGX {{ "{:,.0f}".format(l.balance or l.total_amount) }}</td>
+    <td class="status-{{ l.status }}">{{ l.status }}</td>
+    <td>{{ l.due_date if l.due_date else "N/A" }}</td>
+</tr>
+{% endfor %}
+</table>
+
+</div>
+
+<!-- ================= REPAY ================= -->
+<div id="repay" class="section">
+
+<h3>Repay Loan</h3>
+<form method="POST" action="/repay_loan">
+    <input type="number" name="amount" placeholder="Repayment amount" required>
+    <button>Repay Loan</button>
+</form>
+
+</div>
+
+<!-- ================= NOTIFICATIONS ================= -->
+<div id="notifications" class="section">
+
+<h3>Notifications</h3>
+
+{% if notifications %}
+<ul>
+    {% for notification in notifications %}
+    <li>{{ notification.message }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No notifications yet</p>
+{% endif %}
+
+</div>
+
+</div>
+
+<script>
+function showSection(id) {
+    let sections = document.querySelectorAll(".section");
+    sections.forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+</script>
+
+</body>
+</html>

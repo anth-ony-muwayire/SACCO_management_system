@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>All Loans</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f5f7fb;
+    padding: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th {
+    background: #1e88e5;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.status-approved { color: green; font-weight: bold; }
+.status-pending { color: orange; font-weight: bold; }
+.status-rejected { color: red; font-weight: bold; }
+</style>
+
+</head>
+<body>
+
+<h2>All Loans</h2>
+
+<table>
+<tr>
+    <th>Member</th>
+    <th>Amount</th>
+    <th>Total</th>
+    <th>Balance</th>
+    <th>Status</th>
+    <th>Due Date</th>
+</tr>
+
+{% for l in loans %}
+<tr>
+    <td>{{ l.full_name }}</td>
+    <td>UGX {{ l.amount }}</td>
+    <td>UGX {{ l.total_amount }}</td>
+    <td>UGX {{ l.balance }}</td>
+
+    <td class="
+        {% if l.status == 'approved' %}status-approved
+        {% elif l.status == 'pending' %}status-pending
+        {% else %}status-rejected
+        {% endif %}
+    ">
+        {{ l.status }}
+    </td>
+
+    <td>{{ l.due_date }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>

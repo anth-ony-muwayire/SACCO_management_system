@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+
+<style>
+
+/* THEME VARIABLES (LIGHT MODE SUPPORT) */
+:root {
+    --bg: #f4f6f9;
+    --text: #333;
+    --card: white;
+    --sidebar: #2f3542;
+    --sidebar-hover: #57606f;
+    --header: white;
+    --border: #ddd;
+}
+
+/* DARK MODE */
+body.dark {
+    --bg: #0f172a;
+    --text: #e2e8f0;
+    --card: #1e293b;
+    --sidebar: #0b1220;
+    --sidebar-hover: #1f2937;
+    --header: #111827;
+    --border: #334155;
+}
+
+/* GLOBAL */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    transition: 0.3s;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: var(--sidebar);
+    color: white;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px;
+    margin-top: 8px;
+    text-decoration: none;
+    color: white;
+    border-radius: 6px;
+    background: var(--sidebar-hover);
+    cursor: pointer;
+}
+
+.sidebar a:hover {
+    opacity: 0.8;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+/* HEADER */
+.header {
+    background: var(--header);
+    padding: 15px;
+    border-left: 5px solid #2f3542;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* SECTION */
+.section {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #2f3542;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: var(--card);
+}
+
+th {
+    background: #2f3542;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* BUTTONS */
+.delete-btn { background: red; color: white; padding: 5px; border-radius: 4px; }
+.approve-btn { background: green; color: white; padding: 5px; border-radius: 4px; }
+.reject-btn { background: orange; color: white; padding: 5px; border-radius: 4px; }
+
+.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* STATUS */
+.status-approved { color: green; font-weight: bold; }
+.status-pending { color: orange; font-weight: bold; }
+.status-rejected { color: red; font-weight: bold; }
+
+/* INPUT */
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+}
+
+/* BUTTON */
+button {
+    padding: 10px;
+    background: #2f3542;
+    color: white;
+    border: none;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+/* LIGHT/DARK TOGGLE */
+.toggle {
+    margin-top: 15px;
+    background: #4b5466;
+    color: white;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    {% if sacco.logo %}
+    <img src="{{ url_for('static', filename='uploads/' + sacco.logo) }}"
+         width="80"
+         style="display:block;margin:auto;border-radius:50%;">
+    {% endif %}
+
+    <h2>{{ sacco.name }}</h2>
+    <p style="text-align:center;">{{ name }}</p>
+
+    <a onclick="showSection('dashboard')">Dashboard</a>
+    <a onclick="showSection('members')">Members</a>
+    <a onclick="showSection('staff')">Staff</a>
+    <a onclick="showSection('loans')">Loans</a>
+    <a onclick="showSection('settings')">Settings</a>
+    <a onclick="showSection('admin_settings')">Admin Settings</a>
+
+    <div class="toggle" onclick="toggleTheme()">Toggle Theme</div>
+
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2>Admin Control Panel</h2>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+    <div class="cards">
+        <div class="card"><h3>Total Members</h3><h1>{{ members }}</h1></div>
+        <div class="card"><h3>Total Staff</h3><h1>{{ staff }}</h1></div>
+        <div class="card"><h3>Total Loans</h3><h1>{{ loans }}</h1></div>
+    </div>
+</div>
+
+<!-- MEMBERS -->
+<div id="members" class="section">
+<h3>Members</h3>
+
+<input type="text" id="searchMember" placeholder="Search..." onkeyup="searchTable()">
+
+<table id="membersTable">
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Savings</th>
+<th>Loans</th>
+<th>Action</th>
+</tr>
+
+{% for m in members_data %}
+<tr>
+<td>{{ m.full_name }}</td>
+<td>{{ m.email }}</td>
+<td>UGX {{ "{:,.0f}".format(m.savings) }}</td>
+<td>{{ m.loan_count }}</td>
+<td><a class="delete-btn" href="/delete_member/{{ m.user_id }}">Delete</a></td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<!-- STAFF -->
+<div id="staff" class="section">
+
+<h3>Staff</h3>
+
+<table>
+<tr><th>Name</th><th>Email</th><th>Action</th></tr>
+
+{% for s in staff_data %}
+<tr>
+<td>{{ s.full_name }}</td>
+<td>{{ s.email }}</td>
+<td><a class="delete-btn" href="/delete_staff/{{ s.user_id }}">Remove</a></td>
+</tr>
+{% endfor %}
+</table>
+
+<h4>Add Staff</h4>
+
+<form method="POST" action="/add_staff">
+
+<label>Full Name</label>
+<input type="text" name="name" placeholder="Enter full name" required>
+
+<label>Username</label>
+<input type="text" name="username" placeholder="Enter username" required>
+
+<label>Email Address</label>
+<input type="email" name="email" placeholder="Enter email address" required>
+
+<label>Password</label>
+<input type="password" name="password" placeholder="Enter password" required>
+
+<button type="submit">Add Staff</button>
+
+</form>
+
+</div>
+
+<!-- LOANS (FIXED - OUTSIDE STAFF) -->
+<div id="loans" class="section">
+<h3>Loans</h3>
+
+<table>
+<tr>
+<th>Member</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for l in loans_data %}
+<tr>
+<td>{{ l.full_name }}</td>
+<td>UGX {{ "{:,.0f}".format(l.amount) }}</td>
+<td class="status-{{ l.status }}">{{ l.status }}</td>
+<td>
+<a class="approve-btn {% if l.status != 'pending' %}disabled{% endif %}" href="/admin_approve_loan/{{ l.loan_id }}">Approve</a>
+<a class="reject-btn {% if l.status != 'pending' %}disabled{% endif %}" href="/admin_reject_loan/{{ l.loan_id }}">Reject</a>
+</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="section">
+<h3>Settings</h3>
+
+<form method="POST" action="/set_sacco_name">
+<input type="text" name="name" placeholder="SACCO Name" required>
+<button>Save Name</button>
+</form>
+
+<form method="POST" action="/upload_logo" enctype="multipart/form-data">
+<input type="file" name="logo" required>
+<button>Upload Logo</button>
+</form>
+
+</div>
+
+<!-- ADMIN SETTINGS -->
+<div id="admin_settings" class="section">
+
+<h3>Admin Settings</h3>
+
+{% if msg %}
+<div style="background:#dff9fb;padding:10px;border-radius:6px;">
+    {{ msg }}
+</div>
+{% endif %}
+
+<form method="POST" action="/admin_update_username">
+<h4>Change Username</h4>
+<input type="text" name="username" placeholder="New username" required>
+<button>Update Username</button>
+</form>
+
+<form method="POST" action="/admin_change_password">
+<h4>Change Password</h4>
+
+<input type="password" name="old_password" placeholder="Old Password" required>
+<input type="password" name="new_password" placeholder="New Password" required>
+
+<button>Update Password</button>
+</form>
+
+</div>
+
+</div>
+
+<script>
+    
+
+function showSection(id) {
+    let sections = document.querySelectorAll(".section");
+    sections.forEach(s => s.style.display = "none");
+
+    document.getElementById(id).style.display = "block";
+}
+
+
+/* SECTION SWITCH */
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* SEARCH */
+function searchTable() {
+    let input = document.getElementById("searchMember").value.toLowerCase();
+    let rows = document.querySelectorAll("#membersTable tr");
+
+    rows.forEach((row, i) => {
+        if (i === 0) return;
+        row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+    });
+}
+
+/* THEME TOGGLE */
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>

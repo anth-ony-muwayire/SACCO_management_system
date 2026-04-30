@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Settings</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+}
+
+form {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+button {
+    padding: 10px;
+    margin-top: 10px;
+    width: 100%;
+    background: #2f3542;
+    color: white;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Profile Settings</h2>
+
+<form method="POST" action="/update_member_settings">
+    <input type="text" name="full_name" value="{{ user.full_name }}" required>
+    <input type="text" name="phone" value="{{ user.phone }}">
+    <input type="text" name="location" value="{{ user.location }}">
+    <button>Update Profile</button>
+</form>
+
+<h2>Change Password</h2>
+
+<form method="POST" action="/change_password">
+    <input type="password" name="old_password" placeholder="Old Password" required>
+    <input type="password" name="new_password" placeholder="New Password" required>
+    <button>Change Password</button>
+</form>
+
+<a href="/member_dashboard">⬅ Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

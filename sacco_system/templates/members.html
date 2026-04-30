@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Members</title>
+</head>
+<body>
+
+<h2>All Members</h2>
+
+<table border="1">
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Action</th>
+</tr>
+
+{% for m in members %}
+<tr>
+    <td>{{ m.user_id }}</td>
+    <td>{{ m.full_name }}</td>
+    <td>{{ m.email }}</td>
+    <td><a href="/delete_member/{{ m.user_id }}">Delete</a></td>
+</tr>
+{% endfor %}
+
+</table>
+
+<a href="/admin_dashboard">Back</a>
+
+</body>
+</html>

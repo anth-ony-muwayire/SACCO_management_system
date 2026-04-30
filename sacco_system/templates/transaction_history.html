@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Transaction History</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f5f7fb;
+    padding: 20px;
+}
+
+h2 {
+    color: #1e88e5;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #1e88e5;
+    color: white;
+    padding: 12px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.deposit { color: green; font-weight: bold; }
+.withdraw { color: red; font-weight: bold; }
+.repay { color: blue; font-weight: bold; }
+</style>
+</head>
+
+<body>
+
+<h2>My Transaction History</h2>
+
+<table>
+<tr>
+    <th>Type</th>
+    <th>Amount</th>
+    <th>Date</th>
+</tr>
+
+{% for t in transactions %}
+<tr>
+    <td class="{{ t.type }}">{{ t.type }}</td>
+    <td>UGX {{ "{:,.0f}".format(t.amount) }}</td>
+    <td>{{ t.date }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>
